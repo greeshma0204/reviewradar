@@ -1,0 +1,6 @@
+venv/
+node_modules/
+__pycache__/
+.env
+backend/data/Reviews.csv
+backend/data/Reviews.csv.zip
