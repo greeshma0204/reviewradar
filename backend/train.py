@@ -37,3 +37,25 @@ X_test_tfidf = vectorizer.transform(X_test)
 
 print("Train shape:", X_train_tfidf.shape)
 print("Test shape:", X_test_tfidf.shape)
+import joblib
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, classification_report
+
+# 5. Train the model (balanced = rare classes count more)
+model = LogisticRegression(max_iter=1000, class_weight="balanced")
+model.fit(X_train_tfidf, y_train)
+
+# 6. Evaluate on the hidden test reviews
+y_pred = model.predict(X_test_tfidf)
+print("Accuracy:", round(accuracy_score(y_test, y_pred), 3))
+report = classification_report(y_test, y_pred)
+print(report)
+
+# 7. Save the metrics so the dashboard can show them later
+with open("data/metrics.txt", "w") as f:
+    f.write(report)
+
+# 8. Save the model and vectorizer
+joblib.dump(model, "model.pkl")
+joblib.dump(vectorizer, "vectorizer.pkl")
+print("Saved model.pkl and vectorizer.pkl")
