@@ -1,11 +1,14 @@
 import io
 
+
 import joblib
 import pandas as pd
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
 from preprocessing import clean_text, make_label
+from analysis import add_themes, theme_counts, top_complaints
+from sklearn.metrics import accuracy_score, classification_report
 
 app = FastAPI(title="ReviewRadar API")
 
@@ -65,10 +68,57 @@ async def upload(file: UploadFile = File(...)):
         df["actual"] = df["Score"].apply(make_label)
 
     # 7. Save the results so other endpoints can use them
+    df = add_themes(df)
     df.to_csv(RESULTS_FILE, index=False)
 
     return {
         "total_reviews": len(df),
         "sentiment_counts": df["sentiment"].value_counts().to_dict(),
         "preview": df[["Text", "sentiment"]].head(10).to_dict(orient="records"),
+    }
+
+def load_results():
+    try:
+     return pd.read_csv(RESULTS_FILE)
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="Upload a CSV first")
+
+
+@app.get("/stats")
+def stats():
+    df = load_results()
+    return {
+        "total_reviews": len(df),
+        "sentiment_counts": df["sentiment"].value_counts().to_dict(),
+    }
+
+
+@app.get("/themes")
+def themes():
+    df = load_results()
+    return {"themes": theme_counts(df), "top_complaints": top_complaints(df)}
+
+
+@app.get("/metrics")
+def metrics():
+    df = load_results()
+    if "actual" not in df.columns:
+        return {"available": False, "message": "CSV has no Score column"}
+    report = classification_report(df["actual"], df["sentiment"], output_dict=True, zero_division=0)
+    return {
+        "available": True,
+        "accuracy": round(accuracy_score(df["actual"], df["sentiment"]), 3),
+        "report": report,
+    }
+
+
+@app.get("/wrong")
+def wrong(limit: int = 20):
+    df = load_results()
+    if "actual" not in df.columns:
+        return {"available": False, "reviews": []}
+    bad = df[df["actual"] != df["sentiment"]].head(limit)
+    return {
+        "available": True,
+        "reviews": bad[["Text", "actual", "sentiment"]].to_dict(orient="records"),
     }
