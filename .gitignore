@@ -4,3 +4,4 @@ __pycache__/
 .env
 backend/data/Reviews.csv
 backend/data/Reviews.csv.zip
+backend/data/results.csv

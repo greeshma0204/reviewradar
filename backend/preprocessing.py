@@ -16,3 +16,9 @@ def clean_text(text):
     words = text.split()                         # split into words
     words = [w for w in words if w not in STOP_WORDS]
     return " ".join(words)
+def make_label(score):
+    if score <= 2:
+        return "negative"
+    elif score == 3:
+        return "neutral"
+    return "positive"
