@@ -122,3 +122,12 @@ def wrong(limit: int = 20):
         "available": True,
         "reviews": bad[["Text", "actual", "sentiment"]].to_dict(orient="records"),
     }
+@app.get("/reviews")
+def reviews(sentiment: str = "all", limit: int = 100):
+    df = load_results()
+    if sentiment != "all":
+        df = df[df["sentiment"] == sentiment]
+    return {
+        "total": len(df),
+        "reviews": df[["Text", "sentiment"]].head(limit).to_dict(orient="records"),
+    }
