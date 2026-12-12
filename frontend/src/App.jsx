@@ -12,6 +12,9 @@ import InsightCards from "./components/InsightCards";
 import NeedsAttention from "./components/NeedsAttention";
 import PhraseCard from "./components/PhraseCard";
 import SentimentMixChart from "./components/SentimentMixChart";
+import ConfusionMatrix from "./components/ConfusionMatrix";
+import RatingChart from "./components/RatingChart";
+
 
 
 const TITLES = {
@@ -70,7 +73,10 @@ function App() {
         <ThemeChart summary={summary} />
       </div>
     </div>
-    <NeedsAttention summary={summary} onViewAll={() => setPage("reviews")} />
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <RatingChart summary={summary} />
+  <NeedsAttention summary={summary} onViewAll={() => setPage("reviews")} />
+</div>
   </>
 )}
             {page === "reviews" && <ReviewTable />}
@@ -100,12 +106,15 @@ function App() {
   </>
 )}
 
-            {page === "model" && (
-              <>
-                <MetricsCard summary={summary} />
-                <WrongPredictions summary={summary} />
-              </>
-            )}
+           {page === "model" && (
+  <>
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <MetricsCard summary={summary} />
+      <ConfusionMatrix summary={summary} />
+    </div>
+    <WrongPredictions summary={summary} />
+  </>
+)}
           </div>
         )}
       </main>

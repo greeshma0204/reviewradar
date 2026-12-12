@@ -8,8 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from preprocessing import clean_text, make_label
 from analysis import THEMES, add_themes, theme_counts, top_complaints, top_praise
-from sklearn.metrics import accuracy_score, classification_report
-
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
 app = FastAPI(title="ReviewRadar API")
 
 app.add_middleware(
@@ -108,13 +107,16 @@ def metrics():
     df = load_results()
     if "actual" not in df.columns:
         return {"available": False, "message": "CSV has no Score column"}
+    labels = ["negative", "neutral", "positive"]
     report = classification_report(df["actual"], df["sentiment"], output_dict=True, zero_division=0)
+    matrix = confusion_matrix(df["actual"], df["sentiment"], labels=labels)
     return {
         "available": True,
         "accuracy": round(accuracy_score(df["actual"], df["sentiment"]), 3),
         "report": report,
+        "labels": labels,
+        "matrix": matrix.tolist(),
     }
-
 
 @app.get("/wrong")
 def wrong(limit: int = 20):
@@ -144,3 +146,19 @@ def reviews(sentiment: str = "all", theme: str = "all", q: str = "", limit: int 
             "themes": [t for t in THEMES if bool(row[t])],
         })
     return {"total": len(df), "reviews": rows}
+@app.get("/ratings")
+def ratings():
+    df = load_results()
+    if "Score" not in df.columns:
+        return {"available": False, "ratings": []}
+    scores = pd.to_numeric(df["Score"], errors="coerce")
+    out = []
+    for star in range(1, 6):
+        counts = df[scores == star]["sentiment"].value_counts().to_dict()
+        out.append({
+            "stars": f"{star} star",
+            "positive": int(counts.get("positive", 0)),
+            "neutral": int(counts.get("neutral", 0)),
+            "negative": int(counts.get("negative", 0)),
+        })
+    return {"available": True, "ratings": out}
