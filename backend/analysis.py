@@ -36,13 +36,24 @@ def theme_counts(df):
     return result
 
 
-def top_complaints(df, n=10):
-    """Most common two-word phrases in negative reviews."""
-    neg = df[df["sentiment"] == "negative"]["clean_text"]
-    if len(neg) < 5:
+def top_phrases(df, sentiment, n=10):
+    """Most common two-word phrases in reviews of one sentiment."""
+    texts = df[df["sentiment"] == sentiment]["clean_text"]
+    if len(texts) < 5:
         return []
-    cv = CountVectorizer(ngram_range=(2, 2), min_df=2)
-    matrix = cv.fit_transform(neg)
+    try:
+        cv = CountVectorizer(ngram_range=(2, 2), min_df=2)
+        matrix = cv.fit_transform(texts)
+    except ValueError:  # no phrase appears twice
+        return []
     totals = matrix.sum(axis=0).A1
     pairs = sorted(zip(cv.get_feature_names_out(), totals), key=lambda x: -x[1])[:n]
     return [{"phrase": p, "count": int(c)} for p, c in pairs]
+
+
+def top_complaints(df, n=10):
+    return top_phrases(df, "negative", n)
+
+
+def top_praise(df, n=10):
+    return top_phrases(df, "positive", n)

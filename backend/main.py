@@ -7,7 +7,7 @@ from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
 from preprocessing import clean_text, make_label
-from analysis import add_themes, theme_counts, top_complaints
+from analysis import THEMES, add_themes, theme_counts, top_complaints, top_praise
 from sklearn.metrics import accuracy_score, classification_report
 
 app = FastAPI(title="ReviewRadar API")
@@ -96,7 +96,11 @@ def stats():
 @app.get("/themes")
 def themes():
     df = load_results()
-    return {"themes": theme_counts(df), "top_complaints": top_complaints(df)}
+    return {
+        "themes": theme_counts(df),
+        "top_complaints": top_complaints(df),
+        "top_praise": top_praise(df),
+    }
 
 
 @app.get("/metrics")
@@ -123,11 +127,20 @@ def wrong(limit: int = 20):
         "reviews": bad[["Text", "actual", "sentiment"]].to_dict(orient="records"),
     }
 @app.get("/reviews")
-def reviews(sentiment: str = "all", limit: int = 100):
+def reviews(sentiment: str = "all", theme: str = "all", q: str = "", limit: int = 50):
     df = load_results()
     if sentiment != "all":
         df = df[df["sentiment"] == sentiment]
-    return {
-        "total": len(df),
-        "reviews": df[["Text", "sentiment"]].head(limit).to_dict(orient="records"),
-    }
+    if theme in THEMES:
+        df = df[df[theme]]
+    if q.strip():
+        df = df[df["Text"].str.contains(q.strip(), case=False, na=False, regex=False)]
+
+    rows = []
+    for _, row in df.head(limit).iterrows():
+        rows.append({
+            "Text": row["Text"],
+            "sentiment": row["sentiment"],
+            "themes": [t for t in THEMES if bool(row[t])],
+        })
+    return {"total": len(df), "reviews": rows}
