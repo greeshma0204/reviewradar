@@ -36,13 +36,15 @@ export default function Sidebar({ page, onNavigate, onUploadClick, hasData }) {
         })}
       </nav>
 
-      <button
-        onClick={onUploadClick}
-        className="mt-8 flex flex-col items-center gap-1 border border-dashed border-gray-600 rounded-lg py-3 text-sm text-indigo-300 hover:bg-indigo-950/50 transition"
-      >
-        <Upload size={17} />
-        Upload CSV
-      </button>
+      {hasData && (
+        <button
+          onClick={onUploadClick}
+          className="mt-8 flex flex-col items-center gap-1 border border-dashed border-gray-600 rounded-lg py-3 text-sm text-indigo-300 hover:bg-indigo-950/50 transition"
+        >
+          <Upload size={17} />
+          Upload CSV
+        </button>
+      )}
     </aside>
   );
 }
