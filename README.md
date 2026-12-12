@@ -6,19 +6,26 @@ ReviewRadar turns a CSV of customer reviews into a clear picture of what people 
 
 ## 📸 Screenshots
 
-| Upload                                   | Overview                       |
-| ---------------------------------------- | ------------------------------ | ------------------------------- |
-| ![Upload screen](docs/upload-screen.png) | ![Overview](docs/overview.png) | ![Overview](docs/overview2.png) |
+### Upload
 
-| Reviews                      | Themes                     |
-| ---------------------------- | -------------------------- |
-| ![Reviews](docs/reviews.png) | ![Themes](docs/themes.png) |
+<img src="docs/upload-screen.png" alt="Upload screen" width="900">
 
-| Model evaluation         |
-| ------------------------ |
-| ![Model](docs/model.png) |
+### Overview
 
----
+<img src="docs/overview.png" alt="Overview dashboard, top section" width="900">
+<img src="docs/overview2.png" alt="Overview dashboard, rating chart and negative reviews" width="900">
+
+### Reviews
+
+<img src="docs/reviews.png" alt="Review explorer with search and topic filters" width="900">
+
+### Themes
+
+<img src="docs/themes.png" alt="Theme analysis with complaint and praise phrases" width="900">
+
+### Model evaluation
+
+## <img src="docs/model.png" alt="Model metrics and confusion matrix" width="900">
 
 ## 🚀 Key Features
 
