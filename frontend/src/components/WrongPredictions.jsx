@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { API } from "../config";
+import { API, tidy } from "../config";
 
 const BADGE = {
   positive: "bg-green-500/15 text-green-400",
@@ -40,7 +40,7 @@ export default function WrongPredictions({ summary }) {
                 <span className="text-gray-500">Model said</span>
                 <span className={`px-2 py-0.5 rounded-full capitalize ${BADGE[r.sentiment]}`}>{r.sentiment}</span>
               </div>
-              <p className="mt-2 text-sm text-gray-300 line-clamp-2">{r.Text}</p>
+             <p className="text-sm text-gray-300 line-clamp-2">{tidy(r.Text)}</p>
             </li>
           ))}
       </ul>

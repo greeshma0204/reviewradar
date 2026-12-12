@@ -5,3 +5,4 @@ __pycache__/
 backend/data/Reviews.csv
 backend/data/Reviews.csv.zip
 backend/data/results.csv
+backend/data/unseen_reviews.csv

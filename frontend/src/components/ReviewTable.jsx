@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import { API } from "../config";
-
+import { API, tidy } from "../config";
 const BADGE = {
   positive: "bg-green-500/15 text-green-400",
   neutral: "bg-amber-500/15 text-amber-400",
@@ -58,7 +57,7 @@ export default function ReviewTable() {
             >
               {r.sentiment}
             </span>
-            <p className="text-sm text-gray-300 line-clamp-2">{r.Text}</p>
+            <p className="text-sm text-gray-300 line-clamp-2">{tidy(r.Text)}</p>
           </li>
         ))}
       </ul>
