@@ -10,6 +10,8 @@ import ReviewTable from "./components/ReviewTable";
 import WrongPredictions from "./components/WrongPredictions";
 import InsightCards from "./components/InsightCards";
 import NeedsAttention from "./components/NeedsAttention";
+import PhraseCard from "./components/PhraseCard";
+import SentimentMixChart from "./components/SentimentMixChart";
 
 
 const TITLES = {
@@ -74,11 +76,29 @@ function App() {
             {page === "reviews" && <ReviewTable />}
 
             {page === "themes" && (
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <ThemeChart summary={summary} />
-                <ComplaintsCard summary={summary} />
-              </div>
-            )}
+  <>
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <ThemeChart summary={summary} />
+      <SentimentMixChart summary={summary} />
+    </div>
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <PhraseCard
+        summary={summary}
+        title="Top complaint phrases"
+        subtitle="Most repeated word pairs in negative reviews"
+        field="top_complaints"
+        color="bg-red-500"
+      />
+      <PhraseCard
+        summary={summary}
+        title="Top praise phrases"
+        subtitle="Most repeated word pairs in positive reviews"
+        field="top_praise"
+        color="bg-green-500"
+      />
+    </div>
+  </>
+)}
 
             {page === "model" && (
               <>
