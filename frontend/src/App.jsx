@@ -5,6 +5,7 @@ import UploadBox from "./components/UploadBox";
 import UploadModal from "./components/UploadModal";
 import StatCards from "./components/StatCards";
 import InsightCards from "./components/InsightCards";
+import AiSummary from "./components/AiSummary";
 import SentimentChart from "./components/SentimentChart";
 import ThemeChart from "./components/ThemeChart";
 import SentimentMixChart from "./components/SentimentMixChart";
@@ -74,6 +75,7 @@ function App() {
               <>
                 <StatCards summary={summary} />
                 <InsightCards summary={summary} />
+                <AiSummary />
                 <div className="grid grid-cols-1 xl:grid-cols-5 gap-6">
                   <div className="xl:col-span-2">
                     <SentimentChart summary={summary} />
