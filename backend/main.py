@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from preprocessing import clean_text, make_label
 from analysis import THEMES, add_themes, theme_counts, top_complaints, top_praise
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+from ai_summary import generate_summary
 app = FastAPI(title="ReviewRadar API")
 
 app.add_middleware(
@@ -162,3 +163,7 @@ def ratings():
             "negative": int(counts.get("negative", 0)),
         })
     return {"available": True, "ratings": out}
+@app.post("/ai-summary")
+def ai_summary():
+    df = load_results()
+    return generate_summary(df)
